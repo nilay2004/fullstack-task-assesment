@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes Management System</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --warning: #f59e0b;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+        }
+
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            background-color: var(--gray-100); 
+            margin: 0; 
+            padding: 0;
+            color: var(--gray-800);
+        }
+
+        .container { 
+            max-width: 1000px; 
+            margin: 2rem auto; 
+            padding: 0 1rem;
+        }
+
+        header {
+            background: white;
+            padding: 1rem 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 { margin: 0; font-size: 1.5rem; color: var(--primary); }
+
+        /* Auth Pages Styles */
+        .auth-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .auth-container h2 { margin-top: 0; text-align: center; color: var(--primary); }
+        .auth-switch { text-align: center; margin-top: 1.5rem; font-size: 0.9rem; }
+        .auth-switch a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+        /* Main App Styles */
+        #main-app { display: none; }
+
+        .search-container {
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .form-group { margin-bottom: 1.25rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        input[type="text"], input[type="email"], input[type="password"], textarea { 
+            width: 100%; 
+            padding: 0.75rem; 
+            border: 1px solid var(--gray-200); 
+            border-radius: 0.5rem; 
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        .btn { 
+            padding: 0.75rem 1.5rem; 
+            border: none; 
+            border-radius: 0.5rem; 
+            cursor: pointer; 
+            font-weight: 600;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary { background-color: var(--primary); color: white; width: 100%; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-danger { background-color: var(--danger); color: white; }
+        .btn-danger:hover { background-color: var(--danger-hover); }
+        .btn-ghost { background: transparent; border: 1px solid var(--gray-200); }
+        .btn-small { padding: 0.4rem 0.8rem; font-size: 0.8rem; width: auto; }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .note-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--gray-200);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .note-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .note-card h3 { margin: 0 0 0.75rem 0; font-size: 1.25rem; display: flex; justify-content: space-between; align-items: flex-start; }
+        .pin-icon { color: var(--gray-200); cursor: pointer; transition: color 0.2s; font-size: 1.1rem; }
+        .pin-icon.active { color: var(--warning); }
+        .pin-icon:hover { color: var(--warning); opacity: 0.8; }
+        
+        .tags-container { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+        .tag { 
+            background: var(--gray-100); 
+            color: var(--gray-600); 
+            padding: 0.2rem 0.6rem; 
+            border-radius: 1rem; 
+            font-size: 0.75rem; 
+            font-weight: 500;
+        }
+        .tag-filter { cursor: pointer; transition: background 0.2s; }
+        .tag-filter:hover, .tag-filter.active { background: var(--primary); color: white; }
+
+        .note-preview { 
+            color: var(--gray-600); 
+            font-size: 0.95rem; 
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .note-footer {
+            border-top: 1px solid var(--gray-100);
+            padding-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--gray-600);
+        }
+
+        .note-actions { display: flex; gap: 0.5rem; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .loading, .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-600);
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .user-info { display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; }
+        .user-name { font-weight: 600; }
+
+        @media (max-width: 640px) {
+            .notes-grid { grid-template-columns: 1fr; }
+            .header-content { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page" class="auth-container">
+        <h2>Login</h2>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="login-email" placeholder="email@example.com">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" onclick="handleLogin()">Login</button>
+        <div class="auth-switch">
+            Don't have an account? <a href="#" onclick="showPage('register-page')">Register</a>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="register-page" class="auth-container" style="display: none;">
+        <h2>Register</h2>
+        <div class="form-group">
+            <label>Name</label>
+            <input type="text" id="register-name" placeholder="John Doe">
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="register-email" placeholder="email@example.com">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="register-password" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" onclick="handleRegister()">Register</button>
+        <div class="auth-switch">
+            Already have an account? <a href="#" onclick="showPage('login-page')">Login</a>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app">
+        <header>
+            <div class="header-content">
+                <h1>Notes Manager</h1>
+                <div class="user-info">
+                    <span class="user-name" id="display-name"></span>
+                    <button class="btn btn-ghost btn-small" onclick="handleLogout()">Logout</button>
+                    <button class="btn btn-primary btn-small" onclick="showCreateForm()">+ New Note</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="search-container">
+                <input type="text" id="search-input" class="search-input" placeholder="Search your notes..." oninput="handleSearch()">
+            </div>
+            <div id="tag-filters" class="tags-container" style="margin-bottom: 2rem; display: none;"></div>
+
+            <div id="notes-list-container">
+                <div id="loading" class="loading">Loading notes...</div>
+                <div id="notes-grid" class="notes-grid" style="display: none;"></div>
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    No notes found. Create your first one!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Modal -->
+    <div id="form-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-title">Create Note</h2>
+            <input type="hidden" id="note-id">
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" placeholder="Enter title" oninput="triggerAutoSave()">
+                <div id="title-error" class="error-message">Title is required</div>
+            </div>
+            <div class="form-group">
+                <label for="content">Content</label>
+                <textarea id="content" rows="6" placeholder="Enter your note content..." oninput="triggerAutoSave()"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="tags">Tags (comma separated)</label>
+                <input type="text" id="tags" placeholder="work, personal, ideas" oninput="triggerAutoSave()">
+            </div>
+            <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
+                <input type="checkbox" id="is-pinned" style="width: auto;" onchange="triggerAutoSave()">
+                <label for="is-pinned" style="margin: 0;">Pin this note</label>
+            </div>
+            <div style="display: flex; justify-content: flex-end; align-items: center; gap: 1rem;">
+                <span id="save-status" style="color: var(--gray-600); font-size: 0.85rem; margin-right: auto;"></span>
+                <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+                <button class="btn btn-primary" id="save-btn" onclick="saveNote()" style="width: auto;">Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Modal -->
+    <div id="view-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="view-title" style="margin-top: 0;"></h2>
+            <div id="view-dates" style="font-size: 0.85rem; color: var(--gray-600); margin-bottom: 1.5rem;"></div>
+            <div id="view-content" style="white-space: pre-wrap; line-height: 1.6;"></div>
+            <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
+                <button class="btn btn-ghost" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+        let authToken = localStorage.getItem('token');
+        let currentUser = JSON.parse(localStorage.getItem('user'));
+        let currentSearch = '';
+        let currentTag = '';
+        let debounceTimer;
+        let autoSaveTimer;
+
+        // --- AUTH LOGIC ---
+
+        function showPage(pageId) {
+            ['login-page', 'register-page', 'main-app'].forEach(id => {
+                document.getElementById(id).style.display = (id === pageId) ? 'block' : 'none';
+            });
+            if (pageId === 'main-app') {
+                document.getElementById('display-name').innerText = currentUser.name;
+                fetchNotes();
+                fetchTags();
+            }
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    authToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('token', authToken);
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    showPage('main-app');
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('Login failed. Server might be down.');
+            }
+        }
+
+        async function handleRegister() {
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    alert('Registration successful! Please login.');
+                    showPage('login-page');
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('Registration failed.');
+            }
+        }
+
+        function handleLogout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            showPage('login-page');
+        }
+
+        // --- NOTES LOGIC ---
+
+        async function fetchNotes(search = '', tag = '') {
+            showLoading(true);
+            try {
+                const url = new URL(`${API_URL}/notes`);
+                if (search) url.searchParams.append('search', search);
+                if (tag) url.searchParams.append('tag', tag);
+
+                const response = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.status === 401 || response.status === 403) {
+                    handleLogout();
+                    return;
+                }
+
+                const notes = await response.json();
+                displayNotes(notes);
+            } catch (error) {
+                console.error('Error fetching notes:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function fetchTags() {
+            try {
+                const response = await fetch(`${API_URL}/tags`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const tags = await response.json();
+                const container = document.getElementById('tag-filters');
+                
+                if (tags.length === 0) {
+                    container.style.display = 'none';
+                    return;
+                }
+
+                container.style.display = 'flex';
+                container.innerHTML = `
+                    <div class="tag tag-filter ${!currentTag ? 'active' : ''}" onclick="filterByTag('')">All</div>
+                `;
+                tags.forEach(t => {
+                    container.innerHTML += `
+                        <div class="tag tag-filter ${currentTag === t ? 'active' : ''}" onclick="filterByTag('${t}')">${t}</div>
+                    `;
+                });
+            } catch (error) {
+                console.error('Error fetching tags:', error);
+            }
+        }
+
+        function filterByTag(tag) {
+            currentTag = tag;
+            fetchNotes(currentSearch, currentTag);
+            fetchTags();
+        }
+
+        function displayNotes(notes) {
+            const grid = document.getElementById('notes-grid');
+            const empty = document.getElementById('empty-state');
+            
+            if (notes.length === 0) {
+                grid.style.display = 'none';
+                empty.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            empty.style.display = 'none';
+            grid.innerHTML = '';
+
+            notes.forEach(note => {
+                const createdDate = new Date(note.createdAt).toLocaleDateString();
+                const updatedDate = new Date(note.updatedAt).toLocaleDateString();
+                const noteTags = note.tags ? note.tags.split(',').map(t => t.trim()).filter(t => t) : [];
+                
+                const card = document.createElement('div');
+                card.className = 'note-card';
+                card.onclick = (e) => {
+                    if (!e.target.closest('.note-actions') && !e.target.closest('.pin-icon')) viewNote(note);
+                };
+                
+                card.innerHTML = `
+                    <h3>
+                        <span>${escapeHtml(note.title)}</span>
+                        <span class="pin-icon ${note.isPinned ? 'active' : ''}" onclick="event.stopPropagation(); togglePin(${note.id}, ${note.isPinned})">📌</span>
+                    </h3>
+                    <p class="note-preview">${escapeHtml(note.content)}</p>
+                    <div class="tags-container">
+                        ${noteTags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+                    </div>
+                    <div class="note-footer">
+                        <div style="display: flex; flex-direction: column; gap: 0.2rem;">
+                            <span>Created: ${createdDate}</span>
+                            <span>Updated: ${updatedDate}</span>
+                        </div>
+                        <div class="note-actions">
+                            <button class="btn btn-ghost btn-small" onclick="event.stopPropagation(); showEditForm(${note.id}, '${escapeJs(note.title)}', '${escapeJs(note.content)}', '${escapeJs(note.tags || '')}', ${note.isPinned})">Edit</button>
+                            <button class="btn btn-danger btn-small" onclick="event.stopPropagation(); deleteNote(${note.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function togglePin(id, currentPinned) {
+            try {
+                const response = await fetch(`${API_URL}/notes/${id}`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ isPinned: !currentPinned })
+                });
+
+                if (response.ok) {
+                    fetchNotes(currentSearch, currentTag);
+                }
+            } catch (error) {
+                console.error('Error toggling pin:', error);
+            }
+        }
+
+        function handleSearch() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                currentSearch = document.getElementById('search-input').value;
+                fetchNotes(currentSearch, currentTag);
+            }, 300);
+        }
+
+        function triggerAutoSave() {
+            clearTimeout(autoSaveTimer);
+            document.getElementById('save-status').innerText = 'Saving...';
+            autoSaveTimer = setTimeout(() => {
+                saveNote(true);
+            }, 1000);
+        }
+
+        async function saveNote(isAutoSave = false) {
+            const id = document.getElementById('note-id').value;
+            const title = document.getElementById('title').value.trim();
+            const content = document.getElementById('content').value;
+            const tags = document.getElementById('tags').value.trim();
+            const isPinned = document.getElementById('is-pinned').checked;
+
+            if (!title) {
+                if (!isAutoSave) document.getElementById('title-error').style.display = 'block';
+                return;
+            } else {
+                document.getElementById('title-error').style.display = 'none';
+            }
+
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `${API_URL}/notes/${id}` : `${API_URL}/notes`;
+
+            try {
+                const response = await fetch(url, {
+                    method,
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ title, content, tags, isPinned })
+                });
+
+                if (response.ok) {
+                    const savedNote = response.status === 201 ? await response.json() : await response.json();
+                    fetchNotes(currentSearch, currentTag);
+                    fetchTags();
+                    
+                    if (!id && savedNote.id) {
+                        document.getElementById('note-id').value = savedNote.id;
+                    }
+                    
+                    if (!isAutoSave) {
+                        closeModal();
+                    } else {
+                        document.getElementById('save-status').innerText = 'Saved';
+                        setTimeout(() => {
+                            if (document.getElementById('save-status').innerText === 'Saved') {
+                                document.getElementById('save-status').innerText = '';
+                            }
+                        }, 2000);
+                    }
+                } else {
+                    const data = await response.json();
+                    if (!isAutoSave) alert(data.message || 'Error saving note');
+                }
+            } catch (error) {
+                console.error('Error saving note:', error);
+                if (isAutoSave) document.getElementById('save-status').innerText = 'Error saving';
+            }
+        }
+
+        async function deleteNote(id) {
+            if (!confirm('Delete this note?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/notes/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (response.ok) {
+                    fetchNotes(currentSearch, currentTag);
+                    fetchTags();
+                }
+            } catch (error) {
+                console.error('Error deleting note:', error);
+            }
+        }
+
+        // --- UI HELPERS ---
+
+        function viewNote(note) {
+            const noteTags = note.tags ? note.tags.split(',').map(t => t.trim()).filter(t => t) : [];
+            document.getElementById('view-title').innerText = (note.isPinned ? '📌 ' : '') + note.title;
+            document.getElementById('view-dates').innerHTML = `
+                Created: ${new Date(note.createdAt).toLocaleString()}<br>
+                Updated: ${new Date(note.updatedAt).toLocaleString()}<br>
+                ${noteTags.length ? `Tags: ${noteTags.join(', ')}` : ''}
+            `;
+            document.getElementById('view-content').innerText = note.content;
+            document.getElementById('view-modal').style.display = 'flex';
+        }
+
+        function showCreateForm() {
+            resetForm();
+            document.getElementById('modal-title').innerText = 'Create Note';
+            document.getElementById('form-modal').style.display = 'flex';
+        }
+
+        function showEditForm(id, title, content, tags, isPinned) {
+            resetForm();
+            document.getElementById('note-id').value = id;
+            document.getElementById('title').value = title;
+            document.getElementById('content').value = content;
+            document.getElementById('tags').value = tags || '';
+            document.getElementById('is-pinned').checked = !!isPinned;
+            document.getElementById('modal-title').innerText = 'Edit Note';
+            document.getElementById('form-modal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('form-modal').style.display = 'none'; }
+        function closeViewModal() { document.getElementById('view-modal').style.display = 'none'; }
+        
+        function resetForm() {
+            document.getElementById('note-id').value = '';
+            document.getElementById('title').value = '';
+            document.getElementById('content').value = '';
+            document.getElementById('tags').value = '';
+            document.getElementById('is-pinned').checked = false;
+            document.getElementById('title-error').style.display = 'none';
+            document.getElementById('save-status').innerText = '';
+        }
+
+        function showLoading(show) { document.getElementById('loading').style.display = show ? 'block' : 'none'; }
+        function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+        function escapeJs(text) { 
+            return text.replace(/\\/g, "\\\\")
+                       .replace(/'/g, "\\'")
+                       .replace(/"/g, '&quot;')
+                       .replace(/\n/g, "\\n")
+                       .replace(/\r/g, "\\r"); 
+        }
+
+        window.onclick = (e) => { if (e.target.className === 'modal') e.target.style.display = 'none'; };
+
+        // --- INITIALIZATION ---
+        if (authToken && currentUser) {
+            showPage('main-app');
+        } else {
+            showPage('login-page');
+        }
+    </script>
+</body>
+</html>
