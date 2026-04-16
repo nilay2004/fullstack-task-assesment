@@ -1,5 +1,9 @@
 # Trainee Developer Assignment
 
+## 🚀 Live Demo
+- **Frontend App**: [https://notesmanagertask.netlify.app/](https://notesmanagertask.netlify.app/)
+- **Backend API**: [https://fullstack-task-assesment.onrender.com](https://fullstack-task-assesment.onrender.com)
+
 ## Overview
 
 This assignment has 3 parts:
